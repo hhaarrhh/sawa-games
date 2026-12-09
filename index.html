@@ -1,6 +1,14 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
   <head>
+<script>
+window.addEventListener('error', function(e) {
+  document.body.innerHTML = '<div style="background:#7f1d1d;color:#fff;padding:16px;direction:ltr;font-family:monospace;position:fixed;inset:0;z-index:999999;overflow:auto"><h3>JS ERROR:</h3><pre>' + (e.message || e) + '\n' + (e.filename || '') + ':' + (e.lineno || '') + '</pre></div>';
+});
+window.addEventListener('unhandledrejection', function(e) {
+  document.body.innerHTML = '<div style="background:#7f1d1d;color:#fff;padding:16px;direction:ltr;font-family:monospace;position:fixed;inset:0;z-index:999999;overflow:auto"><h3>PROMISE ERROR:</h3><pre>' + (e.reason && e.reason.stack ? e.reason.stack : e.reason) + '</pre></div>';
+});
+</script>
     <meta charset="UTF-8" />
     <meta
       name="viewport"
