@@ -1,0 +1,99 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: 'Cairo', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.pixelated {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.mc-stone-btn {
+  background: linear-gradient(180deg, #8b8b8b 0%, #6e6e6e 50%, #595959 100%);
+  border: 2px solid #1e293b;
+  box-shadow:
+    inset 2px 2px 0px rgba(255, 255, 255, 0.35),
+    inset -2px -3px 0px rgba(0, 0, 0, 0.45),
+    0 3px 0 #1e293b;
+  transition: transform 0.08s ease, filter 0.12s ease;
+}
+
+.mc-stone-btn:hover {
+  filter: brightness(1.08);
+}
+
+.mc-stone-btn:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 2px 2px 0px rgba(0, 0, 0, 0.35),
+    0 1px 0 #1e293b;
+}
+
+.mc-green-btn {
+  background: linear-gradient(180deg, #6cc349 0%, #529b34 55%, #3f7a26 100%);
+  border: 2px solid #1e293b;
+  box-shadow:
+    inset 2px 2px 0px rgba(255, 255, 255, 0.4),
+    inset -2px -3px 0px rgba(0, 0, 0, 0.45),
+    0 4px 0 #1e293b;
+  transition: transform 0.08s ease, filter 0.12s ease;
+}
+
+.mc-green-btn:hover {
+  filter: brightness(1.06);
+}
+
+.mc-green-btn:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 2px 2px 0px rgba(0, 0, 0, 0.35),
+    0 1px 0 #1e293b;
+}
+
+.mc-slot {
+  background: #8b8b8b;
+  border-top: 2px solid #373737;
+  border-left: 2px solid #373737;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+}
+
+.mc-slot-active {
+  background: #a8a8a8;
+  border: 3px solid #facc15;
+  box-shadow: 0 0 0 2px #1e293b, inset 0 0 8px rgba(250, 204, 21, 0.5);
+}
+
+.mc-panel {
+  background: #c6c6c6;
+  border-top: 3px solid #ffffff;
+  border-left: 3px solid #ffffff;
+  border-right: 3px solid #555555;
+  border-bottom: 3px solid #555555;
+  box-shadow: 0 0 0 2px #1e293b;
+}
+
+/* Custom thin scrollbar for recipe book & inventory */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(30, 41, 59, 0.12);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(30, 41, 59, 0.45);
+  border-radius: 9999px;
+}
