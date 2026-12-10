@@ -406,466 +406,141 @@
 
 
 
-<!-- SAWA_MENU_SYSTEM_START -->
+
+
+<!-- SW_START -->
 <style>
-  .sw-overlay {
-    position: fixed; inset: 0; background: #4AC3F7; z-index: 99999;
-    display: none; flex-direction: column; overflow-y: auto;
-    font-family: 'Cairo', 'Tajawal', sans-serif; direction: rtl; color: #111;
-    padding: 14px 16px 34px; box-sizing: border-box;
-  }
-  .sw-overlay * { box-sizing: border-box; }
-  .sw-overlay.active { display: flex; animation: swSlideIn .16s ease-out; }
-  @keyframes swSlideIn { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: translateX(0); } }
-
-  .sw-topbar {
-    display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 16px; gap: 10px;
-  }
-  .sw-icon-btn {
-    width: 44px; height: 44px; border-radius: 14px; background: #fff;
-    border: 2.5px solid #111; box-shadow: 0 3px 0 #111;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 20px; font-weight: 900; cursor: pointer; user-select: none; color: #111;
-  }
-  .sw-icon-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #111; }
-  .sw-title { font-size: 26px; font-weight: 900; text-align: center; flex: 1; color: #111; }
-
-  .sw-hero-card {
-    background: #fff; border: 2.5px solid #111; border-radius: 24px;
-    box-shadow: 0 4px 0 #111; padding: 14px; margin-bottom: 14px; text-align: center;
-  }
-  .sw-hero-art {
-    background: #F4F9FC; border: 2px solid #E2E8F0; border-radius: 18px;
-    min-height: 125px; display: flex; align-items: center; justify-content: center;
-    margin-bottom: 10px; overflow: hidden; padding: 10px;
-  }
-  .sw-hero-art svg, .sw-hero-art img { max-height: 110px; width: auto; }
-  .sw-hero-desc { font-size: 14px; font-weight: 800; color: #334155; line-height: 1.5; }
-
-  .sw-menu-btn {
-    background: #fff; border: 2.5px solid #111; border-radius: 20px;
-    box-shadow: 0 4px 0 #111; padding: 14px 16px; margin-bottom: 12px;
-    display: flex; align-items: center; justify-content: space-between;
-    cursor: pointer; transition: transform .08s;
-  }
-  .sw-menu-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #111; }
-  .sw-menu-right { display: flex; align-items: center; gap: 13px; text-align: right; }
-  .sw-badge {
-    width: 46px; height: 46px; border-radius: 14px; border: 2px solid #111;
-    display: flex; align-items: center; justify-content: center; font-size: 23px;
-    background: #F8FAFC; flex-shrink: 0;
-  }
-  .sw-menu-h { font-size: 17px; font-weight: 900; color: #0F172A; }
-  .sw-menu-sub { font-size: 12.5px; font-weight: 700; color: #64748B; margin-top: 2px; }
-  .sw-arrow { font-size: 19px; font-weight: 900; color: #111; }
-
-  .sw-step-box {
-    border: 2px solid #111; border-radius: 16px; overflow: hidden; margin: 10px 0 18px;
-    background: #F8FAFC;
-  }
-  .sw-step-num {
-    width: 30px; height: 30px; border-radius: 50%; background: #FFD43B;
-    border: 2px solid #111; display: inline-flex; align-items: center;
-    justify-content: center; font-weight: 900; font-size: 15px; flex-shrink: 0;
-  }
-  .sw-diff-easy { background: #FFFFFF; }
-  .sw-diff-med  { background: #FFF8D6; }
-  .sw-diff-hard { background: #FFE4E6; }
-  .sw-note-pill {
-    background: #1E293B; color: #fff; border-radius: 99px; padding: 10px 16px;
-    font-size: 12.5px; font-weight: 800; text-align: center; margin-top: 10px;
-  }
-
-  /* شاشة التحميل */
-  .sw-loader-screen {
-    position: fixed; inset: 0; background: #4AC3F7; z-index: 100000;
-    display: none; flex-direction: column; align-items: center; justify-content: center;
-    font-family: 'Cairo', 'Tajawal', sans-serif;
-  }
-  .sw-loader-screen.active { display: flex; }
-  .sw-eye {
-    width: 62px; height: 62px; border-radius: 50%; background: #fff;
-    border: 3px solid #111; position: relative; margin-bottom: 14px;
-  }
-  .sw-pupil {
-    width: 19px; height: 19px; border-radius: 50%; background: #F87171;
-    border: 2px solid #111; position: absolute; top: 19px; left: 19px;
-    animation: swLook 1s infinite alternate ease-in-out;
-  }
-  @keyframes swLook { 0% { transform: translate(-9px, 3px); } 100% { transform: translate(10px, -4px); } }
-
-  /* ساحة المباراة المباشرة */
-  .sw-arena {
-    position: fixed; inset: 0; z-index: 100001; display: none; flex-direction: column;
-    font-family: 'Cairo', 'Tajawal', sans-serif; direction: rtl;
-  }
-  .sw-arena.active { display: flex; }
-  .sw-half-top {
-    flex: 1; background: #4AC3F7; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; padding: 10px; position: relative;
-  }
-  .sw-half-bot {
-    flex: 1; background: #F87171; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; padding: 10px; position: relative;
-  }
-  .sw-score-bar {
-    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-    background: #fff; border: 3px solid #111; border-radius: 16px;
-    box-shadow: 0 4px 0 #111; padding: 6px 24px; font-size: 23px; font-weight: 900;
-    z-index: 5; display: flex; gap: 14px; align-items: center;
-  }
-  .sw-dobble-circle {
-    width: 200px; height: 200px; border-radius: 50%; background: #fff;
-    border: 3px solid #111; box-shadow: 0 4px 0 #111;
-    display: grid; grid-template-columns: repeat(3, 1fr); align-items: center;
-    justify-items: center; padding: 18px; gap: 4px;
-  }
-  .sw-emoji-item {
-    font-size: 28px; cursor: pointer; user-select: none; transition: transform .1s;
-    width: 45px; height: 45px; display: flex; align-items: center; justify-content: center;
-    border-radius: 50%;
-  }
-  .sw-emoji-item:active { transform: scale(1.25); background: #FEF08A; }
+.swO{position:fixed;inset:0;background:#4AC3F7;z-index:2147483640;display:none;flex-direction:column;overflow-y:auto;font-family:Cairo,Tajawal,sans-serif;direction:rtl;color:#111;padding:14px 16px 34px;box-sizing:border-box}
+.swO *{box-sizing:border-box}.swO.on{display:flex;animation:swI .15s ease-out}
+@keyframes swI{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+.swT{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px}
+.swB{width:42px;height:42px;border-radius:13px;background:#fff;border:2.5px solid #111;box-shadow:0 3px 0 #111;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:900;cursor:pointer;user-select:none}
+.swB:active{transform:translateY(2px);box-shadow:0 1px 0 #111}
+.swH{font-size:25px;font-weight:900;text-align:center;flex:1}
+.swC{background:#fff;border:2.5px solid #111;border-radius:22px;box-shadow:0 4px 0 #111;padding:14px;margin-bottom:13px;text-align:center}
+.swA{background:#F4F9FC;border:2px solid #E2E8F0;border-radius:16px;min-height:115px;display:flex;align-items:center;justify-content:center;margin-bottom:9px;padding:8px}
+.swA svg,.swA img{max-height:105px;width:auto}
+.swM{background:#fff;border:2.5px solid #111;border-radius:19px;box-shadow:0 4px 0 #111;padding:13px 15px;margin-bottom:11px;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.swM:active{transform:translateY(2px);box-shadow:0 2px 0 #111}
+.swR{display:flex;align-items:center;gap:12px;text-align:right}
+.swG{width:44px;height:44px;border-radius:13px;border:2px solid #111;display:flex;align-items:center;justify-content:center;font-size:22px;background:#F8FAFC;flex-shrink:0}
+.swN{width:28px;height:28px;border-radius:50%;background:#FFD43B;border:2px solid #111;display:inline-flex;align-items:center;justify-content:center;font-weight:900;flex-shrink:0}
+.swS{border:2px solid #111;border-radius:15px;overflow:hidden;margin:8px 0 16px;background:#F8FAFC}
+.swL{position:fixed;inset:0;background:#4AC3F7;z-index:2147483645;display:none;flex-direction:column;align-items:center;justify-content:center;font-family:Cairo,Tajawal,sans-serif}
+.swL.on{display:flex}
+.swE{width:58px;height:58px;border-radius:50%;background:#fff;border:3px solid #111;position:relative;margin-bottom:12px}
+.swP{width:18px;height:18px;border-radius:50%;background:#F87171;border:2px solid #111;position:absolute;top:18px;left:18px;animation:swK .9s infinite alternate}
+@keyframes swK{0%{transform:translate(-8px,3px)}100%{transform:translate(9px,-4px)}}
+.swX{position:fixed;inset:0;z-index:2147483646;display:none;flex-direction:column;font-family:Cairo,Tajawal,sans-serif;direction:rtl}
+.swX.on{display:flex}
+.swU{flex:1;background:#4AC3F7;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;position:relative}
+.swD{flex:1;background:#F87171;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;position:relative}
+.swZ{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;border:3px solid #111;border-radius:16px;box-shadow:0 4px 0 #111;padding:6px 22px;font-size:22px;font-weight:900;z-index:5;display:flex;gap:14px}
+.swO2{width:195px;height:195px;border-radius:50%;background:#fff;border:3px solid #111;box-shadow:0 4px 0 #111;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;justify-items:center;padding:16px}
+.swI2{font-size:27px;cursor:pointer;user-select:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%}
 </style>
-
-<!-- 1. شاشة قائمة اللعبة (Lobby) -->
-<div id="swLobby" class="sw-overlay">
-  <div class="sw-topbar">
-    <div class="sw-icon-btn" onclick="swCloseAll()">🌐</div>
-    <div class="sw-title" id="swLobbyTitle">اللعبة</div>
-    <div class="sw-icon-btn" onclick="swCloseAll()">❯</div>
-  </div>
-  <div class="sw-hero-card">
-    <div class="sw-hero-art" id="swLobbyArt">🎮</div>
-    <div class="sw-hero-desc" id="swLobbyDesc">تحدى أصحابك أو تدرب ضد سوا في أي وقت!</div>
-  </div>
-  <div class="sw-menu-btn" onclick="swOpenHowTo()">
-    <div class="sw-menu-right">
-      <div class="sw-badge">📄</div>
-      <div>
-        <div class="sw-menu-h">شرح اللعبة</div>
-        <div class="sw-menu-sub">الخطوات بالصور</div>
-      </div>
-    </div>
-    <div class="sw-arrow">❮</div>
-  </div>
-  <div class="sw-menu-btn" onclick="swOpenDifficulty()">
-    <div class="sw-menu-right">
-      <div class="sw-badge" style="background:#DBEAFE;">🤖</div>
-      <div>
-        <div class="sw-menu-h">العب ضد سوا</div>
-        <div class="sw-menu-sub">اتدرب معايا في اي وقت</div>
-      </div>
-    </div>
-    <div class="sw-arrow">❮</div>
-  </div>
-  <div class="sw-menu-btn" onclick="swInviteFriend()">
-    <div class="sw-menu-right">
-      <div class="sw-badge" style="background:#DCFCE7;">👥</div>
-      <div>
-        <div class="sw-menu-h">العب ضد صديق</div>
-        <div class="sw-menu-sub">ابعت التحدي لاي حد في تيليجرام</div>
-      </div>
-    </div>
-    <div class="sw-arrow">❮</div>
+<div id="sw1" class="swO">
+  <div class="swT"><div class="swB" onclick="swX()">🌐</div><div class="swH" id="sw1T">اللعبة</div><div class="swB" onclick="swX()">❯</div></div>
+  <div class="swC"><div class="swA" id="sw1A">🎮</div><div style="font-size:13.5px;font-weight:800;color:#334155" id="sw1D"></div></div>
+  <div class="swM" onclick="swGo(2)"><div class="swR"><div class="swG">📄</div><div><div style="font-weight:900;font-size:16px">شرح اللعبة</div><div style="font-size:12px;color:#64748B;font-weight:700">الخطوات بالصور</div></div></div><b>❮</b></div>
+  <div class="swM" onclick="swGo(3)"><div class="swR"><div class="swG" style="background:#DBEAFE">🤖</div><div><div style="font-weight:900;font-size:16px">العب ضد سوا</div><div style="font-size:12px;color:#64748B;font-weight:700">اتدرب معايا في اي وقت</div></div></div><b>❮</b></div>
+  <div class="swM" onclick="swSh()"><div class="swR"><div class="swG" style="background:#DCFCE7">👥</div><div><div style="font-weight:900;font-size:16px">العب ضد صديق</div><div style="font-size:12px;color:#64748B;font-weight:700">ابعت التحدي لاي حد في تيليجرام</div></div></div><b>❮</b></div>
+</div>
+<div id="sw2" class="swO">
+  <div class="swT"><div class="swB" style="visibility:hidden">🌐</div><div class="swH" id="sw2T">شرح اللعبة</div><div class="swB" onclick="swGo(1)">❯</div></div>
+  <div class="swC" style="text-align:right;padding:16px"><div style="font-size:18px;font-weight:900;margin-bottom:12px">طريقة اللعب</div><div id="sw2S"></div></div>
+  <div class="swC" style="text-align:right;padding:16px;font-size:12.5px;font-weight:700;color:#475569">
+    <div style="font-size:17px;font-weight:900;color:#111;margin-bottom:10px">لو حصل حاجة</div>
+    <p><b style="color:#111">لو النت فصل:</b> الماتش يكمل وخصمك يشوف انك فصلت وترجع من نفس الزرار</p>
+    <p><b style="color:#111">لو قفلت اللعبة:</b> الماتش بيتلغي من غير فايز</p>
+    <p style="margin:0"><b style="color:#111">لو محدش بيلعب:</b> بعد دقيقتين من غير اي ضغطة الماتش بيتقفل</p>
   </div>
 </div>
-
-<!-- 2. شاشة شرح اللعبة -->
-<div id="swHowTo" class="sw-overlay">
-  <div class="sw-topbar">
-    <div class="sw-icon-btn" style="visibility:hidden;">🌐</div>
-    <div class="sw-title" id="swHowTitle">شرح اللعبة</div>
-    <div class="sw-icon-btn" onclick="swBackToLobby('swHowTo')">❯</div>
-  </div>
-  <div class="sw-hero-card" style="text-align:right; padding:18px;">
-    <div style="font-size:19px; font-weight:900; margin-bottom:14px;">طريقة اللعب</div>
-    <div id="swStepsContainer"></div>
-  </div>
-  <div class="sw-hero-card" style="text-align:right; padding:18px;">
-    <div style="font-size:18px; font-weight:900; margin-bottom:12px;">لو حصل حاجة</div>
-    <div style="margin-bottom:10px;">
-      <div style="font-weight:900; font-size:14px;">لو النت فصل</div>
-      <div style="font-size:12.5px; color:#475569; font-weight:700;">الماتش يكمل وخصمك يشوف انك فصلت وترجع من نفس الزرار</div>
-    </div>
-    <div style="margin-bottom:10px;">
-      <div style="font-weight:900; font-size:14px;">لو قفلت اللعبة</div>
-      <div style="font-size:12.5px; color:#475569; font-weight:700;">الماتش بيتلغي من غير فايز</div>
-    </div>
-    <div>
-      <div style="font-weight:900; font-size:14px;">لو محدش بيلعب</div>
-      <div style="font-size:12.5px; color:#475569; font-weight:700;">بعد دقيقتين من غير اي ضغطة الماتش بيتقفل</div>
-    </div>
-  </div>
+<div id="sw3" class="swO">
+  <div class="swT"><div class="swB" style="visibility:hidden">🌐</div><div class="swH" id="sw3T">اللعبة</div><div class="swB" onclick="swGo(1)">❯</div></div>
+  <div style="text-align:center;margin:6px 0 16px"><div class="swG" style="margin:0 auto 8px;width:54px;height:54px;font-size:30px;background:#FFD43B">🤖</div><div style="font-size:20px;font-weight:900" id="sw3P">هتلعب معايا ازاي</div><div style="font-size:12.5px;font-weight:700">اختار المستوى وانت اللي هتبدأ دايما</div></div>
+  <div class="swM" onclick="swRun('سهل')"><div class="swR"><div class="swG" style="background:#FEF9C3">😄</div><div><div style="font-weight:900;font-size:16px">سهل</div><div style="font-size:12px;color:#64748B;font-weight:700">اي حد يقدر يكسبني</div></div></div><b>❮</b></div>
+  <div class="swM" style="background:#FFF8D6" onclick="swRun('متوسط')"><div class="swR"><div class="swG" style="background:#FDE68A">🤔</div><div><div style="font-weight:900;font-size:16px">متوسط</div><div style="font-size:12px;color:#64748B;font-weight:700">هتحتاج تركز شوية</div></div></div><b>❮</b></div>
+  <div class="swM" style="background:#FFE4E6" onclick="swRun('صعب')"><div class="swR"><div class="swG" style="background:#FECACA">😡</div><div><div style="font-weight:900;font-size:16px">صعب</div><div style="font-size:12px;color:#64748B;font-weight:700">محدش تقريبا بيكسبني</div></div></div><b>❮</b></div>
+  <div style="background:#1E293B;color:#fff;border-radius:99px;padding:9px 14px;font-size:12px;font-weight:800;text-align:center;margin-top:8px">الماتش ضد سوا مايتحسبش في النقط والتوب</div>
 </div>
-
-<!-- 3. شاشة اختيار المستوى ضد سوا -->
-<div id="swDiff" class="sw-overlay">
-  <div class="sw-topbar">
-    <div class="sw-icon-btn" style="visibility:hidden;">🌐</div>
-    <div class="sw-title" id="swDiffGameTitle">اللعبة</div>
-    <div class="sw-icon-btn" onclick="swBackToLobby('swDiff')">❯</div>
-  </div>
-  <div style="text-align:center; margin: 6px 0 18px;">
-    <div class="sw-badge" style="margin:0 auto 10px; width:58px; height:58px; font-size:32px; background:#FFD43B;">🤖</div>
-    <div style="font-size:21px; font-weight:900;" id="swDiffPrompt">هتلعب معايا ازاي</div>
-    <div style="font-size:13px; font-weight:700; color:#0F172A; opacity:.85; margin-top:4px;">اختار المستوى وانت اللي هتبدأ دايما</div>
-  </div>
-  <div class="sw-menu-btn sw-diff-easy" onclick="swStartMatch('سهل')">
-    <div class="sw-menu-right">
-      <div class="sw-badge" style="background:#FEF9C3;">😄</div>
-      <div>
-        <div class="sw-menu-h">سهل</div>
-        <div class="sw-menu-sub">اي حد يقدر يكسبني</div>
-      </div>
+<div id="sw4" class="swL"><div class="swE"><div class="swP"></div></div><div id="sw4T" style="font-size:20px;font-weight:900">بنفتح الماتش</div></div>
+<div id="sw5" class="swX">
+  <div class="swU">
+    <div style="position:absolute;top:12px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center">
+      <div class="swB" style="width:36px;height:36px;font-size:15px" onclick="swEx()">✕</div>
+      <div style="background:#fff;border:2px solid #111;border-radius:99px;padding:4px 14px;font-size:13px;font-weight:900">سوا | Sawa <span style="color:#16A34A">● متصل</span></div>
+      <div style="width:36px"></div>
     </div>
-    <div class="sw-arrow">❮</div>
+    <div style="font-weight:900;font-size:14px;margin-bottom:6px">🤖 سوا (<span id="swLv">متوسط</span>)</div>
+    <div id="swTop"></div>
   </div>
-  <div class="sw-menu-btn sw-diff-med" onclick="swStartMatch('متوسط')">
-    <div class="sw-menu-right">
-      <div class="sw-badge" style="background:#FDE68A;">🤔</div>
-      <div>
-        <div class="sw-menu-h">متوسط</div>
-        <div class="sw-menu-sub">هتحتاج تركز شوية</div>
-      </div>
-    </div>
-    <div class="sw-arrow">❮</div>
-  </div>
-  <div class="sw-menu-btn sw-diff-hard" onclick="swStartMatch('صعب')">
-    <div class="sw-menu-right">
-      <div class="sw-badge" style="background:#FECACA;">😡</div>
-      <div>
-        <div class="sw-menu-h">صعب</div>
-        <div class="sw-menu-sub">محدش تقريبا بيكسبني</div>
-      </div>
-    </div>
-    <div class="sw-arrow">❮</div>
-  </div>
-  <div class="sw-note-pill">الماتش ضد سوا مايتحسبش في النقط والتوب</div>
+  <div class="swZ"><span id="swSB" style="color:#0284C7">0</span><span>-</span><span id="swSM" style="color:#DC2626">0</span></div>
+  <div class="swD"><div id="swBot"></div><div style="font-weight:900;font-size:15px;color:#fff;margin-top:8px">👤 انت</div></div>
 </div>
-
-<!-- 4. شاشة بنفتح الماتش / بنجهز الماتش -->
-<div id="swLoader" class="sw-loader-screen">
-  <div class="sw-eye"><div class="sw-pupil"></div></div>
-  <div id="swLoaderText" style="font-size:21px; font-weight:900; color:#111;">بنفتح الماتش</div>
-</div>
-
-<!-- 5. ساحة المباراة المباشرة -->
-<div id="swArena" class="sw-arena">
-  <div class="sw-half-top">
-    <div style="position:absolute; top:12px; left:14px; right:14px; display:flex; justify-content:space-between; align-items:center;">
-      <div class="sw-icon-btn" style="width:36px; height:36px; font-size:15px;" onclick="swExitArena()">✕</div>
-      <div style="background:#fff; border:2px solid #111; border-radius:99px; padding:4px 14px; font-size:13px; font-weight:900;">
-        سوا | Sawa <span style="color:#16A34A;">● متصل</span>
-      </div>
-      <div style="width:36px;"></div>
-    </div>
-    <div style="font-weight:900; font-size:14px; margin-bottom:6px;">🤖 سوا (<span id="swArenaLevel">متوسط</span>)</div>
-    <div id="swTopBoard"></div>
-  </div>
-
-  <div class="sw-score-bar">
-    <span id="swScoreBot" style="color:#0284C7;">0</span>
-    <span>-</span>
-    <span id="swScoreMe" style="color:#DC2626;">0</span>
-  </div>
-
-  <div class="sw-half-bot">
-    <div id="swBotBoard"></div>
-    <div style="font-weight:900; font-size:15px; color:#fff; text-shadow:0 1px 0 #111; margin-top:8px;">👤 انت</div>
-  </div>
-</div>
-
 <script>
-  window.swCurrentGame = { title: 'تشابه', desc: '', art: '🎮', cmd: '' };
-  let swBotTimer = null, swScoreMe = 0, swScoreBot = 0, swCommonItem = '';
-
-  const SW_CUSTOM_GUIDES = {
-    'تشابه': [
-      { t: 'دايرتك تحت ودايرة خصمك فوق', s: 'كل دايرة فيها 8 اشياء', v: '<div style="background:#4AC3F7;padding:10px;text-align:center;font-size:22px;border-bottom:2px solid #111;">⚪ (فوق: خصمك)</div><div style="background:#F87171;padding:10px;text-align:center;font-size:22px;">⚪ (تحت: دايرتك)</div>' },
-      { t: 'دور على الشيء المشترك', s: 'فيه شيء واحد بس موجود في الدايرتين', v: '<div style="padding:12px;text-align:center;font-size:24px;">🔑 🍕 🐧 <b>🧀</b> &nbsp;↔️&nbsp; <b>🧀</b> 🍎 🌵 🥑</div>' },
-      { t: 'لقيته اضغط عليه في دايرتك', s: 'لو سبقت خصمك تاخد نقطة وبعدها الكروت بتتغير', v: '<div style="padding:10px;text-align:center;font-weight:900;font-size:18px;">0 - 1 ✅</div>' },
-      { t: 'خلي بالك من الضغطة الغلط', s: 'لو اخترت شيء غلط النقطة تروح لخصمك', v: '<div style="padding:10px;text-align:center;font-weight:900;font-size:18px;color:#DC2626;">1 - 1 ⚠️</div>' },
-      { t: 'اول واحد يوصل 10 يكسب', s: 'والنتيجة بتظهر في الجروب بعد الماتش', v: '<div style="padding:10px;text-align:center;font-weight:900;font-size:18px;color:#16A34A;">🏆 7 - 10</div>' }
-    ]
-  };
-
-  function swOpenLobby(gameObj) {
-    window.swCurrentGame = gameObj;
-    document.getElementById('swLobbyTitle').textContent = gameObj.title;
-    document.getElementById('swLobbyDesc').textContent = gameObj.desc || 'تحدى أصحابك أو تدرب ضد سوا في أي وقت!';
-    document.getElementById('swLobbyArt').innerHTML = gameObj.art || '🎮';
-    document.getElementById('swLobby').classList.add('active');
-  }
-
-  function swCloseAll() {
-    ['swLobby','swHowTo','swDiff','swLoader','swArena'].forEach(id => {
-      document.getElementById(id).classList.remove('active');
-    });
-    if (swBotTimer) clearTimeout(swBotTimer);
-  }
-
-  function swBackToLobby(fromId) {
-    document.getElementById(fromId).classList.remove('active');
-    document.getElementById('swLobby').classList.add('active');
-  }
-
-  function swOpenHowTo() {
-    const g = window.swCurrentGame;
-    document.getElementById('swHowTitle').textContent = g.title;
-    const steps = SW_CUSTOM_GUIDES[g.title] || [
-      { t: 'افهم فكرة ' + g.title, s: g.desc || 'اتبع التعليمات داخل ساحة اللعب', v: '<div style="padding:14px;text-align:center;font-size:28px;">🎯</div>' },
-      { t: 'العب بتركيز وسرعة', s: 'كل جولة تمنحك نقاطاً تقربك من الفوز', v: '<div style="padding:12px;text-align:center;font-weight:900;">⚡ أسرع رد فعل يكسب</div>' },
-      { t: 'اجمع النقاط للفوز بالماتش', s: 'الفايز يحصل على الكأس والنقاط في الترتيب', v: '<div style="padding:12px;text-align:center;font-size:24px;">🏆</div>' }
+let swG={t:'تشابه',d:'',a:'🎮'},swTm=null,swM=0,swB=0,swCm='';
+function swX(){['sw1','sw2','sw3','sw4','sw5'].forEach(i=>document.getElementById(i).classList.remove('on'));clearTimeout(swTm)}
+function swGo(n){
+  swX();
+  if(n===2){
+    document.getElementById('sw2T').textContent=swG.t;
+    const st=[
+      {t:'افهم فكرة '+swG.t,s:swG.d||'اتبع التعليمات داخل ساحة اللعب',v:'<div style="padding:12px;text-align:center;font-size:26px">🎯</div>'},
+      {t:'العب بتركيز وسرعة',s:'لو سبقت خصمك تاخد نقطة وتقرب من الفوز',v:'<div style="padding:10px;text-align:center;font-weight:900">0 - 1 ✅</div>'},
+      {t:'اول واحد يوصل 10 يكسب',s:'والنتيجة بتظهر في الجروب بعد الماتش',v:'<div style="padding:10px;text-align:center;font-weight:900;color:#16A34A">🏆 7 - 10</div>'}
     ];
-    document.getElementById('swStepsContainer').innerHTML = steps.map((st, idx) => `
-      <div style="display:flex; gap:10px; align-items:flex-start;">
-        <div class="sw-step-num">${idx+1}</div>
-        <div style="flex:1;">
-          <div style="font-weight:900; font-size:15px;">${st.t}</div>
-          <div style="font-size:12.5px; font-weight:700; color:#475569;">${st.s}</div>
-          <div class="sw-step-box">${st.v}</div>
-        </div>
-      </div>
-    `).join('');
-    document.getElementById('swLobby').classList.remove('active');
-    document.getElementById('swHowTo').classList.add('active');
+    document.getElementById('sw2S').innerHTML=st.map((x,i)=>`<div style="display:flex;gap:10px;align-items:flex-start"><div class="swN">${i+1}</div><div style="flex:1"><b>${x.t}</b><div style="font-size:12px;color:#475569">${x.s}</div><div class="swS">${x.v}</div></div></div>`).join('');
   }
-
-  function swOpenDifficulty() {
-    const g = window.swCurrentGame;
-    document.getElementById('swDiffGameTitle').textContent = g.title;
-    document.getElementById('swDiffPrompt').textContent = 'هتلعب ' + g.title + ' معايا ازاي';
-    document.getElementById('swLobby').classList.remove('active');
-    document.getElementById('swDiff').classList.add('active');
+  if(n===3){document.getElementById('sw3T').textContent=swG.t;document.getElementById('sw3P').textContent='هتلعب '+swG.t+' معايا ازاي'}
+  document.getElementById('sw'+n).classList.add('on');
+}
+function swSh(){
+  const u='https://t.me/share/url?url=https://t.me/bbjaaajsbot&text='+encodeURIComponent('يلا نلعب '+swG.t+' في ألعاب سوا!');
+  window.Telegram?.WebApp?.openTelegramLink?Telegram.WebApp.openTelegramLink(u):window.open(u,'_blank');
+}
+function swRun(lv){
+  swX();const l=document.getElementById('sw4'),t=document.getElementById('sw4T');
+  t.textContent='بنفتح الماتش';l.classList.add('on');
+  setTimeout(()=>t.textContent='بنجهز الماتش',800);
+  setTimeout(()=>{l.classList.remove('on');swM=0;swB=0;document.getElementById('swSM').textContent='0';document.getElementById('swSB').textContent='0';document.getElementById('swLv').textContent=lv;document.getElementById('sw5').classList.add('on');swRd(lv)},1600);
+}
+function swEx(){clearTimeout(swTm);swGo(1)}
+function swRd(lv){
+  clearTimeout(swTm);
+  if(swM>=10||swB>=10){
+    document.getElementById('swTop').innerHTML='<div style="background:#fff;border:3px solid #111;border-radius:16px;padding:14px 22px;font-weight:900">'+(swM>=10?'🎉 مبروك كسبت الماتش!':'🤖 سوا كسب الماتش!')+'</div>';
+    document.getElementById('swBot').innerHTML='<button onclick="swRun(''+lv+'')" style="background:#FFD43B;border:2.5px solid #111;border-radius:14px;padding:10px 22px;font-weight:900">العب تاني</button>';return;
   }
-
-  function swInviteFriend() {
-    const g = window.swCurrentGame;
-    const txt = encodeURIComponent('يلا نلعب ' + g.title + ' في ألعاب سوا! اكتب الأمر: ' + (g.cmd || g.title));
-    const url = 'https://t.me/share/url?url=https://t.me/bbjaaajsbot&text=' + txt;
-    if (window.Telegram && Telegram.WebApp && Telegram.WebApp.openTelegramLink) {
-      Telegram.WebApp.openTelegramLink(url);
-    } else {
-      window.open(url, '_blank');
-    }
+  const p=['🍎','🍕','🧀','🔑','🐧','🌵','🥑','🍒','💡','❄️','🕶️','🍀','🪁','⚓','🥕','🥩','🍩','⚽','🚀','🎸','👑','🦊','🎲'].sort(()=>Math.random()-.5);
+  swCm=p[0];
+  const a=[swCm,...p.slice(1,8)].sort(()=>Math.random()-.5),b=[swCm,...p.slice(8,15)].sort(()=>Math.random()-.5);
+  document.getElementById('swTop').innerHTML='<div class="swO2">'+a.map(e=>`<div class="swI2">${e}</div>`).join('')+'</div>';
+  document.getElementById('swBot').innerHTML='<div class="swO2">'+b.map(e=>`<div class="swI2" onclick="swPk('${e}','${lv}')">${e}</div>`).join('')+'</div>';
+  swTm=setTimeout(()=>{swB++;document.getElementById('swSB').textContent=swB;swRd(lv)},lv==='سهل'?5200:lv==='متوسط'?3100:1700);
+}
+function swPk(e,lv){if(e===swCm){swM++;document.getElementById('swSM').textContent=swM}else{swB++;document.getElementById('swSB').textContent=swB}swRd(lv)}
+['pointerdown','touchstart','click'].forEach(ev=>document.addEventListener(ev,e=>{
+  if(e.target.closest('#sw1,#sw2,#sw3,#sw4,#sw5'))return;
+  const b=e.target.closest('button,a,[role="button"]')||e.target;
+  const tx=(b.innerText||'').trim();
+  if(tx==='العب'||(tx.startsWith('العب')&&tx.length<=12)){
+    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+    let c=b.parentElement;while(c&&c!==document.body&&c.innerText.length<380){if(c.querySelector('svg,img'))break;c=c.parentElement}
+    c=c||b.parentElement;
+    const h=c.querySelector('h1,h2,h3,h4,[class*="title"]'),d=c.querySelector('p,[class*="desc"]'),g=c.querySelector('svg,img');
+    const ls=c.innerText.split('
+').map(s=>s.trim()).filter(s=>s&&s!=='العب'&&!s.startsWith('الامر'));
+    swG={t:h?h.innerText.trim():(ls[0]||'لعبة سوا'),d:d?d.innerText.trim():'',a:g?g.outerHTML:'🎮'};
+    document.getElementById('sw1T').textContent=swG.t;document.getElementById('sw1D').textContent=swG.d;document.getElementById('sw1A').innerHTML=swG.a;
+    swGo(1);
   }
-
-  function swStartMatch(level) {
-    document.getElementById('swDiff').classList.remove('active');
-    const loader = document.getElementById('swLoader');
-    const ltxt = document.getElementById('swLoaderText');
-    ltxt.textContent = 'بنفتح الماتش';
-    loader.classList.add('active');
-    setTimeout(() => { ltxt.textContent = 'بنجهز الماتش'; }, 900);
-    setTimeout(() => {
-      loader.classList.remove('active');
-      swLaunchArena(level);
-    }, 1800);
+},true));
+new MutationObserver(()=>document.querySelectorAll('div').forEach(el=>{
+  if(!el.closest('#sw1,#sw2,#sw3,#sw4,#sw5')&&((el.innerText||'').includes('ابعت رابط التحدي لصاحبك')||(el.innerText||'').includes('انسخ رابط الغرفة'))){
+    (el.closest('[style*="fixed"],[class*="modal"],[class*="overlay"]')||el).style.setProperty('display','none','important');
   }
-
-  function swExitArena() {
-    if (swBotTimer) clearTimeout(swBotTimer);
-    document.getElementById('swArena').classList.remove('active');
-    document.getElementById('swLobby').classList.add('active');
-  }
-
-  function swLaunchArena(level) {
-    swScoreMe = 0; swScoreBot = 0;
-    document.getElementById('swScoreMe').textContent = '0';
-    document.getElementById('swScoreBot').textContent = '0';
-    document.getElementById('swArenaLevel').textContent = level;
-    document.getElementById('swArena').classList.add('active');
-    swNextRound(level);
-  }
-
-  function swNextRound(level) {
-    if (swBotTimer) clearTimeout(swBotTimer);
-    if (swScoreMe >= 10 || swScoreBot >= 10) {
-      const won = swScoreMe >= 10;
-      document.getElementById('swTopBoard').innerHTML = '<div style="background:#fff;border:3px solid #111;border-radius:18px;padding:16px 24px;font-weight:900;font-size:18px;">' + (won ? '🎉 مبروك كسبت الماتش!' : '🤖 سوا كسب الماتش!') + '</div>';
-      document.getElementById('swBotBoard').innerHTML = '<button onclick="swLaunchArena(''+level+'')" style="background:#FFD43B;border:2.5px solid #111;border-radius:14px;padding:10px 24px;font-weight:900;font-size:16px;box-shadow:0 3px 0 #111;">العب تاني</button>';
-      return;
-    }
-    const pool = ['🍎','🍕','🧀','🔑','🐧','🌵','🥑','🍒','💡','❄️','🕶️','🍀','🪁','⚓','🥕','🥩','🍩','⚽','🚀','🎸','👑','🦊','🎲'];
-    const shuffled = [...pool].sort(() => Math.random() - 0.5);
-    swCommonItem = shuffled[0];
-    const topItems = [swCommonItem, ...shuffled.slice(1, 8)].sort(() => Math.random() - 0.5);
-    const botItems = [swCommonItem, ...shuffled.slice(8, 15)].sort(() => Math.random() - 0.5);
-
-    document.getElementById('swTopBoard').innerHTML = '<div class="sw-dobble-circle">' +
-      topItems.map(e => `<div class="sw-emoji-item">${e}</div>`).join('') + '</div>';
-    document.getElementById('swBotBoard').innerHTML = '<div class="sw-dobble-circle">' +
-      botItems.map(e => `<div class="sw-emoji-item" onclick="swPickItem('${e}','${level}')">${e}</div>`).join('') + '</div>';
-
-    const delay = level === 'سهل' ? 5200 : (level === 'متوسط' ? 3100 : 1700);
-    swBotTimer = setTimeout(() => {
-      swScoreBot++;
-      document.getElementById('swScoreBot').textContent = swScoreBot;
-      swNextRound(level);
-    }, delay);
-  }
-
-  function swPickItem(emoji, level) {
-    if (emoji === swCommonItem) {
-      swScoreMe++;
-      document.getElementById('swScoreMe').textContent = swScoreMe;
-    } else {
-      swScoreBot++;
-      document.getElementById('swScoreBot').textContent = swScoreBot;
-    }
-    swNextRound(level);
-  }
-
-  // اعتراض النقر على أي زر "العب" قبل النافذة المنبثقة القديمة وإخفاؤها فوراً
-  document.addEventListener('click', function(ev) {
-    const btn = ev.target.closest('button, a, .play-btn, [role="button"]');
-    if (!btn) return;
-    const label = (btn.innerText || '').trim();
-    if (label === 'العب' || label.includes('العب الآن')) {
-      ev.preventDefault();
-      ev.stopPropagation();
-      ev.stopImmediatePropagation();
-
-      setTimeout(() => {
-        document.querySelectorAll('div').forEach(el => {
-          if (el.id && el.id.startsWith('sw')) return;
-          const t = (el.innerText || '');
-          if (t.includes('ابعت رابط التحدي لصاحبك') || t.includes('انسخ رابط الغرفة')) {
-            const modal = el.closest('[style*="fixed"], [class*="modal"], [class*="overlay"]') || el;
-            modal.style.display = 'none';
-          }
-        });
-      }, 10);
-
-      let card = btn.parentElement;
-      while (card && card !== document.body) {
-        if (card.querySelector('h2, h3, h4, .title, [class*="title"]') && (card.querySelector('svg, img') || card.innerText.includes('الامر'))) {
-          break;
-        }
-        card = card.parentElement;
-      }
-      card = card || btn.parentElement;
-
-      const titleEl = card ? card.querySelector('h2, h3, h4, [class*="title"]') : null;
-      const descEl = card ? card.querySelector('p, [class*="desc"]') : null;
-      const artEl = card ? card.querySelector('svg, img, [class*="art"], [class*="preview"]') : null;
-
-      let title = titleEl ? titleEl.innerText.trim() : '';
-      if (!title && card) {
-        const lines = card.innerText.split('
-').map(s => s.trim()).filter(s => s && s !== 'العب' && !s.startsWith('الامر'));
-        title = lines[0] || 'لعبة سوا';
-      }
-      let desc = descEl ? descEl.innerText.trim() : '';
-      let art = artEl ? artEl.outerHTML : '🎮';
-
-      swOpenLobby({ title, desc, art, cmd: title });
-    }
-  }, true);
-</script>
-<!-- SAWA_MENU_SYSTEM_END -->
-
+})).observe(document.body,{childList:true,subtree:true});
+</script><!-- SW_END -->
 </body>
 </html>
