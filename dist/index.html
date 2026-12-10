@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ألعاب سوا</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Cairo', sans-serif; }
+    html, body, #root {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      z-index: 2147483647 !important;
+      background: #38BDF8 !important;
+      color: #000000;
+    }
+    body > *:not(#root):not(#splash-screen):not(#match-modal):not(.bottom-nav):not(script):not(style) {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      z-index: -9999 !important;
+    }
+
+    #splash-screen {
+      position: fixed; inset: 0; z-index: 2147483647;
+      background: #38BDF8; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; transition: opacity 0.35s;
+    }
+    .dots-box { display: flex; gap: 12px; }
+    .dot {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: #FACC15; border: 3px solid #000;
+      box-shadow: 0 3px 0 #000;
+      animation: bounce 0.6s infinite alternate;
+    }
+    .dot:nth-child(2) { animation-delay: 0.15s; }
+    .dot:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes bounce { to { transform: translateY(-16px); } }
+
+    .container { max-width: 460px; margin: 0 auto; padding: 14px 14px 115px; }
+
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .lang-btn {
+      width: 42px; height: 42px; border-radius: 50%; background: #FFF;
+      border: 2.5px solid #000; box-shadow: 0 3px 0 #000;
+      font-size: 20px; display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .user-pill {
+      background: #FFF; border: 2.5px solid #000; border-radius: 20px;
+      padding: 4px 12px; font-size: 12px; font-weight: 900; box-shadow: 0 3px 0 #000;
+    }
+
+    .logo-title {
+      text-align: center; font-size: 42px; font-weight: 900; color: #FFF;
+      margin: 0; line-height: 1.1;
+      -webkit-text-stroke: 2.5px #000;
+      text-shadow: 0 4px 0 #000;
+    }
+    .sub-title {
+      text-align: center; font-size: 16px; font-weight: 900; color: #000;
+      margin: 6px 0 16px;
+    }
+
+    .card {
+      background: #FFFFFF; border: 2.5px solid #000000; border-radius: 24px;
+      box-shadow: 0 5px 0 #000000; padding: 16px; margin-bottom: 18px;
+    }
+    .how-title { text-align: center; font-size: 20px; font-weight: 900; margin: 0 0 14px; }
+    .step-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .step-row:last-child { margin-bottom: 0; }
+    .step-num {
+      min-width: 32px; height: 32px; border-radius: 50%; background: #FACC15;
+      border: 2px solid #000; font-weight: 900; font-size: 15px;
+      display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 0 #000;
+    }
+    .step-info { flex: 1; }
+    .step-info h4 { margin: 0; font-size: 14px; font-weight: 900; }
+    .step-info p { margin: 0; font-size: 12px; color: #475569; font-weight: 700; }
+    .invite-group-btn {
+      background: #FACC15; border: 2px solid #000; border-radius: 14px;
+      padding: 6px 14px; font-weight: 900; font-size: 13px; box-shadow: 0 3px 0 #000; cursor: pointer;
+    }
+
+    .sec-heading {
+      text-align: center; font-size: 26px; font-weight: 900; color: #FFF;
+      margin: 8px 0 14px; -webkit-text-stroke: 2px #000; text-shadow: 0 3px 0 #000;
+    }
+
+    .game-art {
+      width: 100%; height: 165px; border-radius: 16px; border: 2.5px solid #000;
+      margin-bottom: 12px; overflow: hidden; display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .game-name { font-size: 22px; font-weight: 900; margin: 0 0 4px; }
+    .game-desc { font-size: 13.5px; font-weight: 700; color: #334155; margin: 0 0 12px; line-height: 1.45; }
+    .cmd-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .cmd-lbl { font-size: 13px; font-weight: 900; color: #475569; }
+    .cmd-pill {
+      background: #F8FAFC; border: 2px solid #000; border-radius: 12px;
+      padding: 4px 12px; font-size: 13px; font-weight: 900; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 0 #000;
+    }
+    .play-btn {
+      width: 100%; background: #FACC15; color: #000; border: 2.5px solid #000;
+      border-radius: 16px; padding: 11px; font-size: 18px; font-weight: 900;
+      box-shadow: 0 4px 0 #000; cursor: pointer; transition: transform 0.1s;
+    }
+    .play-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #000; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 68px;
+      background: #FFF; border-top: 2.5px solid #000; z-index: 2147483647;
+      display: flex; justify-content: space-around; align-items: center; padding: 0 6px;
+    }
+    .nav-item {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 900; color: #475569; cursor: pointer; border: none; background: none;
+    }
+    .nav-center {
+      width: 58px; height: 58px; border-radius: 50%; background: #FACC15;
+      border: 2.5px solid #000; box-shadow: 0 4px 0 #000;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; margin-top: -24px; cursor: pointer;
+    }
+
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 2147483647;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-card {
+      width: 100%; max-width: 370px; background: #FFF; border: 3px solid #000;
+      border-radius: 24px; box-shadow: 0 6px 0 #000; padding: 20px; text-align: center;
+    }
+    .red-spinner {
+      width: 56px; height: 56px; border-radius: 50%; background: #FFF;
+      border: 3px solid #000; margin: 0 auto 12px; position: relative;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .red-dot {
+      width: 16px; height: 16px; border-radius: 50%; background: #EF4444;
+      border: 2px solid #000; animation: pulseDot 0.7s infinite alternate;
+    }
+    @keyframes pulseDot { from { transform: scale(0.7); } to { transform: scale(1.25); } }
+  </style>
+</head>
+<body>
+  <div id="splash-screen">
+    <div class="dots-box">
+      <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    </div>
+  </div>
+
+  <div id="root">
+    <div class="container" id="main-view">
+      <div class="top-bar">
+        <div class="user-pill" id="user-badge">👤 لاعب سوا • 🪙 500</div>
+        <button class="lang-btn" id="btn-lang">🌐</button>
+      </div>
+
+      <h1 class="logo-title">ألعاب سوا</h1>
+      <p class="sub-title">ألعاب تتحدى بيها صحابك في الجروب</p>
+
+      <div class="card">
+        <h3 class="how-title">ازاي تتحدى حد</h3>
+        <div class="step-row">
+          <div class="step-num">1</div>
+          <div class="step-info">
+            <h4>ضيف البوت لجروبك</h4>
+            <p>ومشرف يحدد لغتها في الجروب</p>
+          </div>
+          <button class="invite-group-btn" id="btn-invite-grp">ضيفي</button>
+        </div>
+        <div class="step-row">
+          <div class="step-num">2</div>
+          <div class="step-info">
+            <h4>رد على رسالة صاحبك</h4>
+            <p>باسم اللعبة او امرها</p>
+          </div>
+        </div>
+        <div class="step-row">
+          <div class="step-num">3</div>
+          <div class="step-info">
+            <h4>ادخلوا الماتش</h4>
+            <p>البوت هيبعتلكم زرار الدخول</p>
+          </div>
+        </div>
+      </div>
+
+      <h2 class="sec-heading">الالعاب</h2>
+      <div id="games-list"></div>
+    </div>
+
+    <div class="container" id="tab-view" style="display:none;"></div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-item" id="nav-store"><span>🛍️</span><span>المتجر</span></button>
+    <button class="nav-item" id="nav-farm"><span>🌱</span><span>المزرعة</span></button>
+    <button class="nav-center" id="nav-home">🏠</button>
+    <button class="nav-item" id="nav-top"><span>🏆</span><span>التوب</span></button>
+    <button class="nav-item" id="nav-profile"><span>👤</span><span>حسابي</span></button>
+  </div>
+
+  <div class="modal-bg" id="match-modal">
+    <div class="modal-card">
+      <div class="red-spinner"><div class="red-dot"></div></div>
+      <h3 style="margin:0 0 6px;font-size:20px;font-weight:900;">بنفتح الماتش</h3>
+      <p id="modal-game-title" style="margin:0 0 14px;font-size:14px;font-weight:800;color:#475569;"></p>
+      <button class="play-btn" style="background:#22C55E;margin-bottom:8px;" id="btn-share-inv">📤 ابعت رابط التحدي لصاحبك</button>
+      <button class="play-btn" style="background:#FACC15;margin-bottom:8px;font-size:15px;" id="btn-copy-inv">📋 انسخ رابط الغرفة</button>
+      <button class="cmd-pill" style="width:100%;justify-content:center;padding:8px;" id="btn-close-mod">إغلاق ✖</button>
+    </div>
+  </div>
+
+  <script>
+    var BOT_USER = "bbjaaajsbot";
+    var APP_NAME = "haroon711";
+
+    setInterval(function() {
+      if (!document.body) return;
+      var children = Array.from(document.body.children);
+      for (var i = 0; i < children.length; i++) {
+        var el = children[i];
+        if (el.id !== 'root' && el.id !== 'splash-screen' && el.id !== 'match-modal' &&
+            !el.classList.contains('bottom-nav') && el.tagName !== 'SCRIPT' && el.tagName !== 'STYLE') {
+          el.remove();
+        }
+      }
+    }, 100);
+
+    var tg = window.Telegram && window.Telegram.WebApp;
+    var userData = { name: "لاعب سوا", id: "0000", coins: 500, wins: 12 };
+    if (tg) {
+      try {
+        tg.ready();
+        tg.expand();
+        var u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+        if (u) {
+          userData.name = u.first_name || "لاعب سوا";
+          userData.id = String(u.id);
+        }
+      } catch (e) {}
+    }
+    document.getElementById("user-badge").textContent = "👤 " + userData.name + " • 🪙 " + userData.coins;
+
+    setTimeout(function() {
+      var sp = document.getElementById("splash-screen");
+      if (sp) {
+        sp.style.opacity = "0";
+        setTimeout(function() { if (sp.parentNode) sp.remove(); }, 350);
+      }
+    }, 500);
+
+    var GAMES = [
+      { id:"sim", name:"تشابه", cmd:"تشابه", desc:"اول واحد يلاقي الشيء المشترك بين الدائرتين ياخد نقطة واللي يوصل 10 يكسب", bg:"#FFFFFF",
+        svg:'<svg viewBox="0 0 320 160" width="100%" height="100%"><ellipse cx="98" cy="80" rx="68" ry="62" fill="#FFF" stroke="#000" stroke-width="3.5"/><ellipse cx="222" cy="80" rx="68" ry="62" fill="#FFF" stroke="#000" stroke-width="3.5"/><text x="72" y="55" font-size="24">🍎</text><text x="112" y="75" font-size="22">🔑</text><text x="65" y="102" font-size="24">🍕</text><text x="108" y="118" font-size="22">🧲</text><text x="195" y="55" font-size="24">🍎</text><text x="235" y="75" font-size="22">🐧</text><text x="188" y="102" font-size="24">🌵</text><text x="232" y="118" font-size="22">🥕</text></svg>' },
+      { id:"snow", name:"كورة ثلج", cmd:"كورة ثلج", desc:"ارمي كورة الثلج على خصمك في دورك واللي يخلص صحة التاني الاول يكسب", bg:"#7DD3FC",
+        svg:'<svg viewBox="0 0 320 160" width="100%" height="100%"><path d="M0 112 Q80 98 160 112 T320 112 L320 160 L0 160 Z" fill="#FFF" stroke="#000" stroke-width="3"/><path d="M68 95 Q160 15 252 95" fill="none" stroke="#0284C7" stroke-width="3.5" stroke-dasharray="7,7"/><circle cx="160" cy="54" r="11" fill="#FFF" stroke="#000" stroke-width="2.5"/><circle cx="62" cy="102" r="18" fill="#EF4444" stroke="#000" stroke-width="3"/><circle cx="62" cy="78" r="13" fill="#FDE047" stroke="#000" stroke-width="2.5"/><circle cx="258" cy="102" r="18" fill="#2563EB" stroke="#000" stroke-width="3"/><circle cx="258" cy="78" r="13" fill="#FDE047" stroke="#000" stroke-width="2.5"/></svg>' },
+      { id:"archery", name:"رماية", cmd:"رماية", desc:"كل واحد معاه 5 اسهم بيرميهم بالدور واللي يجمع نقط اكتر يكسب", bg:"#38BDF8",
+        svg:'<svg viewBox="0 0 320 160" width="100%" height="100%"><rect y="114" width="320" height="46" fill="#22C55E" stroke="#000" stroke-width="3"/><line x1="145" y1="105" x2="132" y2="132" stroke="#78350F" stroke-width="5"/><line x1="175" y1="105" x2="188" y2="132" stroke="#78350F" stroke-width="5"/><circle cx="160" cy="72" r="46" fill="#FFF" stroke="#000" stroke-width="3.5"/><circle cx="160" cy="72" r="34" fill="#0EA5E9" stroke="#000" stroke-width="2.5"/><circle cx="160" cy="72" r="22" fill="#EF4444" stroke="#000" stroke-width="2.5"/><circle cx="160" cy="72" r="10" fill="#FACC15" stroke="#000" stroke-width="2.5"/><line x1="160" y1="72" x2="232" y2="26" stroke="#78350F" stroke-width="4.5"/></svg>' },
+      { id:"tug", name:"شد الحبل", cmd:"شد الحبل", desc:"اضغط اسرع من خصمك وشد العلامة الصفرا لحد خطك", bg:"#64748B",
+        svg:'<svg viewBox="0 0 320 160" width="100%" height="100%"><line x1="160" y1="0" x2="160" y2="160" stroke="#FFF" stroke-width="4" stroke-dasharray="10,8"/><line x1="30" y1="80" x2="290" y2="80" stroke="#FACC15" stroke-width="8"/><polygon points="160,62 150,82 170,82" fill="#FACC15" stroke="#000" stroke-width="2.5"/><circle cx="65" cy="80" r="16" fill="#2563EB" stroke="#000" stroke-width="3"/><circle cx="255" cy="80" r="16" fill="#DC2626" stroke="#000" stroke-width="3"/></svg>' },
+      { id:"timber", name:"حطاب", cmd:"حطاب", desc:"اقطع الشجرة من الناحيتين وخلي بالك من الاغصان واول واحد يقطع 100 حتة يكسب", bg:"#86EFAC",
+        svg:'<svg viewBox="0 0 320 160" width="100%" height="100%"><rect y="128" width="320" height="32" fill="#22C55E" stroke="#000" stroke-width="3"/><rect x="140" y="8" width="40" height="122" fill="#92400E" stroke="#000" stroke-width="3.5"/><rect x="82" y="34" width="58" height="16" rx="6" fill="#16A34A" stroke="#000" stroke-width="2.5"/><rect x="180" y="68" width="58" height="16" rx="6" fill="#16A34A" stroke="#000" stroke-width="2.5"/><circle cx="106" cy="108" r="16" fill="#EF4444" stroke="#000" stroke-width="3"/></svg>' },
+      { id:"climb", name:"تسلق", cmd:"تسلق", desc:"نط بين الحيطتين واهرب من الفخاخ واللي يقع الاول يخسر", bg:"#FEF9C3",
+        svg:'<svg viewBox="0 0 320 160" width="100%" height="100%"><rect x="0" y="0" width="38" height="160" fill="#B45309" stroke="#000" stroke-width="3.5"/><rect x="282" y="0" width="38" height="160" fill="#B45309" stroke="#000" stroke-width="3.5"/><rect x="38" y="106" width="84" height="14" fill="#F59E0B" stroke="#000" stroke-width="2.5"/><rect x="198" y="62" width="84" height="14" fill="#F59E0B" stroke="#000" stroke-width="2.5"/><circle cx="84" cy="88" r="15" fill="#2563EB" stroke="#000" stroke-width="3"/><circle cx="228" cy="44" r="15" fill="#3B82F6" stroke="#000" stroke-width="3"/></svg>' },
+      { id:"ninja", name:"نينجا", cmd:"نينجا", desc:"نط بين الحيطتين واهرب من الفخاخ واللي يقع الاول يخسر", bg:"#4ADE80",
+        svg:'<svg viewBox="0 0 320 160" width="100%" height="100%"><rect x="0" y="0" width="34" height="160" fill="#DC2626" stroke="#000" stroke-width="3.5"/><rect x="286" y="0" width="34" height="160" fill="#DC2626" stroke="#000" stroke-width="3.5"/><circle cx="36" cy="72" r="22" fill="#E2E8F0" stroke="#000" stroke-width="3.5"/><circle cx="76" cy="116" r="16" fill="#0F172A" stroke="#000" stroke-width="2.5"/><circle cx="244" cy="54" r="16" fill="#0F172A" stroke="#000" stroke-width="2.5"/></svg>' },
+      { id:"kungfu", name:"كونغ فو", cmd:"كونغ فو", desc:"اقطع الشجرة من الناحيتين وخلي بالك من الاغصان واول واحد يقطع 100 حتة يكسب", bg:"#1E3A8A",
+        svg:'<svg viewBox="0 0 320 160" width="100%" height="100%"><rect x="65" y="34" width="70" height="14" fill="#D97706" stroke="#000" stroke-width="2.5"/><rect x="185" y="72" width="70" height="14" fill="#D97706" stroke="#000" stroke-width="2.5"/><circle cx="160" cy="84" r="22" fill="#F472B6" stroke="#000" stroke-width="3"/></svg>' },
+      { id:"c4", name:"كونكت فور", cmd:"كونكت فور", desc:"نزل قطعك في دورك واول واحد يعمل 4 ورا بعض يكسب", bg:"#38BDF8",
+        svg:'<svg viewBox="0 0 320 160" width="100%" height="100%"><rect x="75" y="12" width="170" height="136" rx="14" fill="#FACC15" stroke="#000" stroke-width="3.5"/><circle cx="114" cy="116" r="14" fill="#EF4444" stroke="#000" stroke-width="2.5"/><circle cx="145" cy="92" r="14" fill="#EF4444" stroke="#000" stroke-width="2.5"/><circle cx="176" cy="68" r="14" fill="#EF4444" stroke="#000" stroke-width="2.5"/><circle cx="207" cy="44" r="14" fill="#EF4444" stroke="#000" stroke-width="2.5"/><line x1="108" y1="120" x2="213" y2="40" stroke="#FFF" stroke-width="5"/></svg>' },
+      { id:"tower", name:"برج", cmd:"برج", desc:"نزل البلوكه فوق برجك بالظبط واللي برجه اطول يكسب", bg:"#E0F2FE",
+        svg:'<svg viewBox="0 0 320 160" width="100%" height="100%"><line x1="160" y1="0" x2="160" y2="160" stroke="#000" stroke-width="3"/><rect x="48" y="92" width="66" height="24" fill="#3B82F6" stroke="#000" stroke-width="2.5"/><rect x="48" y="116" width="66" height="24" fill="#2563EB" stroke="#000" stroke-width="2.5"/><rect x="206" y="116" width="66" height="24" fill="#EF4444" stroke="#000" stroke-width="2.5"/><rect x="206" y="42" width="66" height="24" fill="#F87171" stroke="#000" stroke-width="2.5"/></svg>' },
+      { id:"spikes", name:"اشواك", cmd:"اشواك", desc:"من 2 ل 5 اهربوا من الشوك واستخبوا ورا الحيطان واللي يخسر 3 ارواح بيخرج", bg:"#F1F5F9",
+        svg:'<svg viewBox="0 0 320 160" width="100%" height="100%"><rect x="18" y="12" width="284" height="136" fill="#FFF" stroke="#000" stroke-width="4"/><rect x="120" y="68" width="80" height="16" fill="#92400E" stroke="#000" stroke-width="2.5"/><circle cx="88" cy="48" r="13" fill="#EF4444" stroke="#000" stroke-width="2.5"/><circle cx="232" cy="108" r="13" fill="#3B82F6" stroke="#000" stroke-width="2.5"/></svg>' },
+      { id:"chess", name:"شطرنج", cmd:"شطرنج", desc:"حرك قطعك في دورك واللي يعمل كش مات قبل ما وقته يخلص يكسب", bg:"#FDE68A",
+        svg:'<svg viewBox="0 0 320 160" width="100%" height="100%"><rect x="88" y="10" width="144" height="140" fill="#FEF3C7" stroke="#000" stroke-width="3.5"/><rect x="88" y="10" width="36" height="35" fill="#92400E"/><rect x="160" y="10" width="36" height="35" fill="#92400E"/><rect x="124" y="45" width="36" height="35" fill="#92400E"/><rect x="196" y="45" width="36" height="35" fill="#92400E"/><text x="126" y="102" font-size="44">♞</text><text x="164" y="68" font-size="40">♔</text></svg>' },
+      { id:"ludo", name:"لودو", cmd:"لودو", desc:"ارمي الزهر ولف بقطعك الاربعة للنص قبل صحابك ورجع قطعهم لبيوتها", bg:"#FFFFFF",
+        svg:'<svg viewBox="0 0 320 160" width="100%" height="100%"><rect x="58" y="18" width="58" height="58" fill="#EF4444" stroke="#000" stroke-width="3"/><rect x="116" y="18" width="58" height="58" fill="#22C55E" stroke="#000" stroke-width="3"/><rect x="58" y="76" width="58" height="58" fill="#3B82F6" stroke="#000" stroke-width="3"/><rect x="116" y="76" width="58" height="58" fill="#FACC15" stroke="#000" stroke-width="3"/><rect x="206" y="52" width="54" height="54" rx="12" fill="#FFF" stroke="#000" stroke-width="3.5"/><text x="223" y="88" font-size="28" font-weight="900">5</text></svg>' },
+      { id:"baloot", name:"بلوت", cmd:"بلوت", desc:"صن وحكم بفريقين وشريكك قصادك واول فريق يوصل 152 يكسب الصكة", bg:"#7F1D1D",
+        svg:'<svg viewBox="0 0 320 160" width="100%" height="100%"><rect x="85" y="24" width="150" height="112" rx="12" fill="#DC2626" stroke="#000" stroke-width="3.5"/><rect x="134" y="46" width="52" height="68" rx="8" fill="#FFF" stroke="#000" stroke-width="2.5"/><text x="143" y="88" font-size="26" font-weight="900" fill="#EF4444">A♥</text></svg>' },
+      { id:"memory", name:"ذاكرة", cmd:"ذاكرة", desc:"اقلب كارتين في دورك ولو زي بعض خدهم واول واحد يجمع 8 ازواج يكسب", bg:"#38BDF8",
+        svg:'<svg viewBox="0 0 320 160" width="100%" height="100%"><rect x="42" y="28" width="68" height="104" rx="12" fill="#1D4ED8" stroke="#000" stroke-width="3.5"/><rect x="126" y="28" width="68" height="104" rx="12" fill="#FFF" stroke="#000" stroke-width="3.5"/><rect x="210" y="28" width="68" height="104" rx="12" fill="#FFF" stroke="#000" stroke-width="3.5"/><text x="142" y="90" font-size="36">🍎</text><text x="226" y="90" font-size="36">🍎</text></svg>' },
+      { id:"chips", name:"شيبس", cmd:"شيبس", desc:"خبي 3 قنابل تحت شيبس خصمك وكل من طبقك واللي قلوبه تخلص الاول يخسر", bg:"#E2E8F0",
+        svg:'<svg viewBox="0 0 320 160" width="100%" height="100%"><rect x="28" y="26" width="118" height="108" rx="14" fill="#3B82F6" stroke="#000" stroke-width="3.5"/><rect x="174" y="26" width="118" height="108" rx="14" fill="#EF4444" stroke="#000" stroke-width="3.5"/><circle cx="86" cy="80" r="18" fill="#FACC15" stroke="#000" stroke-width="2.5"/><text x="212" y="92" font-size="40">💣</text></svg>' },
+      { id:"jackaroo", name:"جاكارو", cmd:"جاكارو", desc:"كور وورق بفريقين والفريق اللي يدخل كوره التمانية النهاية الاول يكسب", bg:"#FDE047",
+        svg:'<svg viewBox="0 0 320 160" width="100%" height="100%"><polygon points="115,14 205,14 252,58 252,102 205,146 115,146 68,102 68,58" fill="#D97706" stroke="#000" stroke-width="3.5"/><circle cx="122" cy="48" r="9" fill="#EF4444" stroke="#000" stroke-width="2"/><circle cx="198" cy="48" r="9" fill="#3B82F6" stroke="#000" stroke-width="2"/><circle cx="122" cy="112" r="9" fill="#22C55E" stroke="#000" stroke-width="2"/><circle cx="198" cy="112" r="9" fill="#FACC15" stroke="#000" stroke-width="2"/></svg>' },
+      { id:"nums", name:"ارقام", cmd:"ارقام", desc:"رقم بيظهر فجاة واللي يلاقيه في اللوحة الاول ياخد نقطة واول 10 يكسب", bg:"#FEF08A",
+        svg:'<svg viewBox="0 0 320 160" width="100%" height="100%"><rect x="132" y="10" width="56" height="40" rx="10" fill="#FFF" stroke="#000" stroke-width="3.5"/><text x="151" y="38" font-size="26" font-weight="900">8</text><text x="52" y="88" font-size="20" font-weight="900" fill="#EF4444">51</text><text x="150" y="106" font-size="26" font-weight="900" fill="#2563EB">8</text><text x="235" y="86" font-size="20" font-weight="900" fill="#16A34A">37</text></svg>' },
+      { id:"soccer", name:"كورة", cmd:"كورة", desc:"اسحب اقراصك وسيبها تشوط واول واحد يجيب 3 اهداف يكسب", bg:"#22C55E",
+        svg:'<svg viewBox="0 0 320 160" width="100%" height="100%"><rect x="20" y="14" width="280" height="132" rx="12" fill="none" stroke="#FFF" stroke-width="3.5"/><circle cx="160" cy="80" r="26" fill="none" stroke="#FFF" stroke-width="3.5"/><circle cx="88" cy="80" r="16" fill="#2563EB" stroke="#000" stroke-width="3"/><circle cx="232" cy="80" r="16" fill="#FACC15" stroke="#000" stroke-width="3"/><circle cx="160" cy="80" r="10" fill="#FFF" stroke="#000" stroke-width="2.5"/></svg>' },
+      { id:"dots", name:"سكوير", cmd:"سكوير", desc:"ارسم خط في دورك واللي يقفل مربعات اكتر يكسب", bg:"#FFFBEB",
+        svg:'<svg viewBox="0 0 320 160" width="100%" height="100%"><rect x="102" y="28" width="58" height="52" fill="#EF4444" stroke="#000" stroke-width="3.5"/><rect x="160" y="28" width="58" height="52" fill="#3B82F6" stroke="#000" stroke-width="3.5"/><rect x="102" y="80" width="58" height="52" fill="#FACC15" stroke="#000" stroke-width="3.5"/></svg>' },
+      { id:"pool", name:"بلياردو", cmd:"بلياردو", desc:"دخل كورك السادة او المقلمة وبعدين اختار جيب ودخل السودا تكسب", bg:"#15803D",
+        svg:'<svg viewBox="0 0 320 160" width="100%" height="100%"><rect x="24" y="16" width="272" height="128" rx="16" fill="#16A34A" stroke="#78350F" stroke-width="9"/><circle cx="96" cy="80" r="12" fill="#FFF" stroke="#000" stroke-width="2.5"/><circle cx="206" cy="80" r="12" fill="#000"/><circle cx="226" cy="68" r="12" fill="#EF4444" stroke="#000" stroke-width="2.5"/><circle cx="226" cy="92" r="12" fill="#FACC15" stroke="#000" stroke-width="2.5"/></svg>' },
+      { id:"uno", name:"اونو", cmd:"اونو", desc:"نزل كارت بنفس اللون او الرقم واول واحد يخلص كروته يكسب", bg:"#F8FAFC",
+        svg:'<svg viewBox="0 0 320 160" width="100%" height="100%"><rect x="68" y="28" width="54" height="104" rx="10" fill="#EF4444" stroke="#000" stroke-width="3.5"/><rect x="112" y="28" width="54" height="104" rx="10" fill="#3B82F6" stroke="#000" stroke-width="3.5"/><rect x="156" y="28" width="54" height="104" rx="10" fill="#22C55E" stroke="#000" stroke-width="3.5"/><rect x="200" y="28" width="54" height="104" rx="10" fill="#FACC15" stroke="#000" stroke-width="3.5"/><text x="212" y="88" font-size="22" font-weight="900">+2</text></svg>' },
+      { id:"shoot", name:"شوتينج", cmd:"شوتينج", desc:"اطلاق نار جماعي بين فريقين وتشتري سلاحك بكوينز سوا", bg:"#1E293B",
+        svg:'<svg viewBox="0 0 320 160" width="100%" height="100%"><circle cx="160" cy="80" r="54" fill="#F59E0B" opacity="0.35"/><text x="128" y="98" font-size="56">🔫</text></svg>' }
+    ];
+
+    var listEl = document.getElementById("games-list");
+    var htmlOut = "";
+    for (var i = 0; i < GAMES.length; i++) {
+      var g = GAMES[i];
+      htmlOut +=
+        '<div class="card">' +
+          '<div class="game-art" style="background:' + g.bg + '">' + g.svg + '</div>' +
+          '<h3 class="game-name">' + g.name + '</h3>' +
+          '<p class="game-desc">' + g.desc + '</p>' +
+          '<div class="cmd-row">' +
+            '<span class="cmd-lbl">الامر</span>' +
+            '<button class="cmd-pill" data-cmd="' + g.cmd + '">📋 ' + g.cmd + '</button>' +
+          '</div>' +
+          '<button class="play-btn" data-id="' + g.id + '" data-name="' + g.name + '">العب</button>' +
+        '</div>';
+    }
+    listEl.innerHTML = htmlOut;
+
+    var currentInviteLink = "";
+    document.addEventListener("click", function(e) {
+      var cmdBtn = e.target.closest(".cmd-pill[data-cmd]");
+      if (cmdBtn) {
+        var c = cmdBtn.getAttribute("data-cmd");
+        if (navigator.clipboard) navigator.clipboard.writeText(c);
+        var old = cmdBtn.innerHTML;
+        cmdBtn.innerHTML = "✅ تم النسخ";
+        setTimeout(function() { cmdBtn.innerHTML = old; }, 1200);
+        return;
+      }
+
+      var playBtn = e.target.closest(".play-btn[data-id]");
+      if (playBtn) {
+        var gid = playBtn.getAttribute("data-id");
+        var gname = playBtn.getAttribute("data-name");
+        var room = Math.random().toString(36).substring(2, 7).toUpperCase();
+        currentInviteLink = "https://t.me/" + BOT_USER + "/" + APP_NAME + "?startapp=" + gid + "_" + room;
+        document.getElementById("modal-game-title").textContent = "لعبة: " + gname + " • غرفة #" + room;
+        document.getElementById("match-modal").style.display = "flex";
+        return;
+      }
+    });
+
+    document.getElementById("btn-lang").onclick = function() { alert("اللغة الحالية: العربية"); };
+    document.getElementById("btn-invite-grp").onclick = function() {
+      var url = "https://t.me/" + BOT_USER + "?startgroup=true";
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
+      else window.open(url, "_blank");
+    };
+    document.getElementById("btn-close-mod").onclick = function() {
+      document.getElementById("match-modal").style.display = "none";
+    };
+    document.getElementById("btn-share-inv").onclick = function() {
+      var txt = "تعال نلعب سوا في تيليجرام! 🎮🔥";
+      var u = "https://t.me/share/url?url=" + encodeURIComponent(currentInviteLink) + "&text=" + encodeURIComponent(txt);
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(u);
+      else window.open(u, "_blank");
+    };
+    document.getElementById("btn-copy-inv").onclick = function() {
+      if (navigator.clipboard) navigator.clipboard.writeText(currentInviteLink);
+      alert("تم نسخ رابط الدعوة النظيف");
+    };
+
+    function switchTab(tab) {
+      var main = document.getElementById("main-view");
+      var tv = document.getElementById("tab-view");
+      if (tab === "home") {
+        main.style.display = "block";
+        tv.style.display = "none";
+        return;
+      }
+      main.style.display = "none";
+      tv.style.display = "block";
+      if (tab === "store") {
+        tv.innerHTML = '<h2 class="sec-heading">🛍️ متجر سوا</h2><div class="card"><h3>رصيدك: 🪙 ' + userData.coins + ' كوينز</h3><p>اشترِ أسلحة شوتينج، ألقاب مميزة، وإطارات كرتونية.</p><button class="play-btn" id="btn-store-soon">استعراض العناصر</button></div>';
+        document.getElementById("btn-store-soon").onclick = function() { alert("قريباً: شحن وتبديل الكوينز"); };
+      } else if (tab === "farm") {
+        tv.innerHTML = '<h2 class="sec-heading">🌱 مزرعة سوا</h2><div class="card"><h3>اجمع محصولك اليومي</h3><p>احصد 50 كوينز مجاناً كل يوم لزيادة رصيدك في التحديات.</p><button class="play-btn" id="btn-harvest">🌾 احصد +50 كوينز</button></div>';
+        document.getElementById("btn-harvest").onclick = function() {
+          userData.coins += 50;
+          document.getElementById("user-badge").textContent = "👤 " + userData.name + " • 🪙 " + userData.coins;
+          alert("🎉 حصلت على 50 كوينز!");
+        };
+      } else if (tab === "top") {
+        tv.innerHTML = '<h2 class="sec-heading">🏆 لوحة المتصدرين</h2><div class="card"><div class="step-row"><div class="step-num">1</div><div class="step-info"><h4>' + userData.name + '</h4><p>🪙 ' + userData.coins + ' كوينز • ' + userData.wins + ' فوز</p></div></div></div>';
+      } else if (tab === "profile") {
+        tv.innerHTML = '<h2 class="sec-heading">👤 حسابي</h2><div class="card"><h3>الاسم: ' + userData.name + '</h3><p>المعرّف: ' + userData.id + '</p><p>الرصيد: 🪙 ' + userData.coins + ' كوينز</p></div>';
+      }
+    }
+
+    document.getElementById("nav-store").onclick = function() { switchTab("store"); };
+    document.getElementById("nav-farm").onclick = function() { switchTab("farm"); };
+    document.getElementById("nav-home").onclick = function() { switchTab("home"); };
+    document.getElementById("nav-top").onclick = function() { switchTab("top"); };
+    document.getElementById("nav-profile").onclick = function() { switchTab("profile"); };
+  </script>
+</body>
+</html>
